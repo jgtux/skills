@@ -1,0 +1,77 @@
+# CI: tests, lint and audit on every push and PR; SBOM + vulnerability scan
+# on every push, every release, and weekly.
+#
+# The weekly run is the point of the SBOM job: new CVEs are published against
+# dependencies nobody touched, so last month's green build says nothing about
+# today. It scans the SBOM, not the source, so it needs no toolchain.
+#
+# The test job calls the Makefile targets, so CI runs exactly what you run
+# locally. The real commands live in the Makefile; until its macros are
+# edited they fail on purpose, so an unedited template never looks green.
+# The only thing to edit here is the toolchain setup.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Code didn't change on a schedule or release, so only the SBOM scan runs.
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # EDIT: toolchain setup, e.g. actions/setup-go, erlef/setup-beam,
+      # actions/setup-python, dtolnay/rust-toolchain.
+
+      # Separate steps rather than `make check`, so the log shows which
+      # stage failed.
+      - name: test
+        run: make test
+
+      - name: lint
+        run: make lint
+
+      - name: audit
+        # Install the audit tool here if the runner lacks it (e.g.
+        # go install golang.org/x/vuln/cmd/govulncheck@latest).
+        run: make audit
+
+  sbom:
+    runs-on: ubuntu-latest
+    permissions:
+      # write is only used on release events, to attach the SBOM as an asset.
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # syft reads lockfiles and manifests (go.sum, mix.lock, Cargo.lock,
+      # requirements/uv.lock, package-lock.json). It also uploads the file as a
+      # workflow artifact, and as a release asset on releases.
+      - uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          artifact-name: sbom.cdx.json
+
+      # grype checks every component in the SBOM against known CVEs. Fails on
+      # high or critical; lower severities show as warnings only.
+      - uses: anchore/scan-action@v7
+        with:
+          sbom: sbom.cdx.json
+          severity-cutoff: high
+          fail-build: true
+          output-format: table

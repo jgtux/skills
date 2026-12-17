@@ -9,6 +9,7 @@ Agent skills I wrote for my own setups, published so others can read or reuse th
 | [`tex-docs/`](tex-docs/SKILL.md) | TeX-first documents: write the `.tex` source, then derive the PDF with tectonic or the DOCX with pandoc | any agent with a shell |
 | [`web-search/`](web-search/SKILL.md) | Web search through DuckDuckGo Lite with the fetch tool, pick results, read the primary sources, cite | pi |
 | [`open-webui/web-search/`](open-webui/web-search/SKILL.md) | The same skill with server notes: SearXNG through `search_web` and `fetch_url`, arXiv API | Open WebUI |
+| [`quality-gates/`](quality-gates/SKILL.md) | CI quality gates: test, lint and audit every change, race/stress and benchmarks vs a baseline, CycloneDX SBOM scanned with grype on push, release and weekly, all through a portable Makefile | any repo with GitHub Actions |
 
 ## Install
 
@@ -32,6 +33,10 @@ Open WebUI: upload `open-webui/web-search/SKILL.md` as a skill.
   tools, available when Web search is on in the chat. The backend is a
   SearXNG instance, public or self-hosted, whichever the server is
   configured with.
+- `quality-gates` comes with a workflow, [`quality-gates/references/ci.yml`](quality-gates/references/ci.yml),
+  and a Makefile, [`quality-gates/references/Makefile`](quality-gates/references/Makefile).
+  Both fail on purpose until the stack commands are filled in, so an
+  unedited template never looks green.
 
 ## License
 
