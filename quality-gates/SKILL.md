@@ -55,11 +55,13 @@ in the workflow itself are toolchain installs and service containers.
 | Python | `pytest` | `pip-audit && bandit -r <pkg>` | `pytest --benchmark-only` |
 | JS/TS | test runner | `npm audit --audit-level=high` | `vitest bench` |
 | C | tests under sanitizers | `-fsanitize=address,undefined` build + run | `hyperfine` on the binary |
+| Java | `mvn test` / `./gradlew test` (jcstress for concurrency) | `mvn verify` (Checkstyle, SpotBugs, Spotless) + `osv-scanner` or OWASP dependency-check | JMH |
 
 Stress and concurrency are part of the gate, not a separate party trick:
-run race detectors (`-race`, TSan) in `make test`, run C under ASan/UBSan,
-and repeat timing-sensitive work (`-count=10`) when measuring. An audit is
-two scans, dependencies and code, both run on every change.
+run race detectors (`-race`, TSan), Java concurrency tests (jcstress), run C
+under ASan/UBSan, and repeat timing-sensitive work (`-count=10`) when
+measuring. An audit is two scans, dependencies and code, both run on every
+change.
 
 ## Benchmarks
 

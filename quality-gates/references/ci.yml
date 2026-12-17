@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
 
       # EDIT: toolchain setup, e.g. actions/setup-go, erlef/setup-beam,
-      # actions/setup-python, dtolnay/rust-toolchain.
+      # actions/setup-python, dtolnay/rust-toolchain, actions/setup-java.
 
       # Separate steps rather than `make check`, so the log shows which
       # stage failed.
