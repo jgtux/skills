@@ -28,6 +28,10 @@ Open WebUI: upload `open-webui/web-search/SKILL.md` as a skill.
 - `web-search` needs a `fetch` tool that returns markdown and accepts
   `max_length`. No API key, no browser. If your harness names the tool
   differently, adjust the name in the skill.
+- The Open WebUI variant uses the built-in `search_web` and `fetch_url`
+  tools, available when Web search is on in the chat. The backend is a
+  SearXNG instance, public or self-hosted, whichever the server is
+  configured with.
 
 ## License
 

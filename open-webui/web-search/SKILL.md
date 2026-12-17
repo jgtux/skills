@@ -7,8 +7,10 @@ source: original
 
 Search engine on the desktop: DuckDuckGo Lite, a plain-HTML results page
 that the `fetch` tool turns into a short markdown table. No API key, no
-browser. On the server `search_web` asks our own SearXNG: follow the
-**server** notes, which replace the DuckDuckGo details.
+browser. On the server `search_web` asks a SearXNG instance: follow the
+**server** notes, which replace the DuckDuckGo details. Any SearXNG works,
+public or self-hosted; the notes describe the tool's behavior, and results
+vary with the instance and the engines it has enabled.
 
 ## Which tools you have
 Look at your tool list and use what is there:
@@ -44,8 +46,8 @@ Query tips:
 
 **server:** call `search_web` with `query` (unencoded) and `count` 10, the
 server's limit. Results already carry real URLs: skip step 2's link
-decoding. SearXNG mixes Google and Yahoo results. Tested there on
-2026-11-27, one query each:
+decoding. SearXNG mixes Google and Yahoo results. Tested on a self-hosted
+instance on 2026-11-27, one query each (public instances may differ):
 - `site:` and `-site:`: every result matched.
 - `"exact phrase"`, `filetype:pdf` and `inurl:` favour matches but let others
   through: check each result.
