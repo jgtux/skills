@@ -37,7 +37,9 @@ Open WebUI: upload `open-webui/web-search/SKILL.md` as a skill.
 - `quality-gates` comes with a workflow, [`quality-gates/references/ci.yml`](quality-gates/references/ci.yml),
   and a Makefile, [`quality-gates/references/Makefile`](quality-gates/references/Makefile).
   Both fail on purpose until the stack commands are filled in, so an
-  unedited template never looks green.
+  unedited template never looks green. The skill checks work context first:
+  in an employer or client repo, company policy on tools, CI platform,
+  licenses and artifact publishing wins over the personal defaults.
 
 ## License
 

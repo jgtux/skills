@@ -12,6 +12,31 @@ baseline in `docs/bench/`. The repo ships a CycloneDX SBOM that is scanned
 for CVEs on every push, every release, and weekly. All of it goes through
 `make`, so a human, an agent and CI run the same commands and cannot drift.
 
+## Work context first
+
+Before touching a repo that belongs to an employer or a client, ask about
+company policy, and default to it over anything below:
+
+- **Tools**: use the ones the org already runs and approves. Do not install
+  new scanners, actions or binaries on a work machine or CI without asking.
+- **CI platform**: the gates (test, lint, audit, bench, SBOM) transfer, the
+  YAML does not. The GitHub Actions workflow below is a template; in
+  GitLab CI, Jenkins, Azure Pipelines or Bitbucket the same steps call the
+  same `make` targets.
+- **Licenses**: do not add a LICENSE to work code. That is the org's call.
+  Ignore the personal defaults section at the end in any work repo.
+- **Artifacts**: SBOMs, scan reports and benchmark numbers can expose
+  internal dependency names, versions and infrastructure. Keep them as
+  internal CI artifacts unless the org allows publishing.
+- **Commits and branches**: follow the team's convention over the personal
+  prefixes below.
+- **Secrets and CVEs**: never paste secrets or unpatched vulnerability
+  details into a ticket, MR description or chat; report through the team's
+  channel.
+
+If there is no CI access, run the same `make` targets locally and say so.
+Do not create a personal remote or fork for work code.
+
 ## The Makefile is the entry point
 
 One thin Makefile over the language tool (`go`, `mix`, `cargo`, `npm`,
@@ -44,6 +69,9 @@ projects need.
 
 CI calls the targets, never the raw commands. The only things that belong
 in the workflow itself are toolchain installs and service containers.
+A work repo may already have its own build entry point (a Gradle wrapper,
+`mvn`, `just`, an org Makefile): use it and map its commands to the same
+targets rather than replacing it.
 
 ## Checks per stack
 
@@ -56,6 +84,19 @@ in the workflow itself are toolchain installs and service containers.
 | JS/TS | test runner | `npm audit --audit-level=high` | `vitest bench` |
 | C | tests under sanitizers | `-fsanitize=address,undefined` build + run | `hyperfine` on the binary |
 | Java | `mvn test` / `./gradlew test` (jcstress for concurrency) | `mvn verify` (Checkstyle, SpotBugs, Spotless) + `osv-scanner` or OWASP dependency-check | JMH |
+
+Notes for work stacks:
+
+- Use the build tool the project already has (`mvn` or the Gradle wrapper);
+  do not introduce the other one.
+- `mvn verify` only runs Checkstyle, SpotBugs or Spotless if the POM declares
+  them. If the project has none, check what the org uses before adding them.
+- OWASP dependency-check downloads NVD data (needs an API key in CI, is
+  rate-limited and slow) and may be blocked on a corporate network.
+  `osv-scanner` is a separate binary. Both are network calls: prefer the
+  org's existing dependency scanner if there is one.
+- Java benchmarks are not part of normal builds; add JMH only when
+  performance is a real criterion, and keep the harness out of `src/main`.
 
 Stress and concurrency are part of the gate, not a separate party trick:
 run race detectors (`-race`, TSan), Java concurrency tests (jcstress), run C
@@ -82,11 +123,19 @@ change.
   nobody touched, so last month's green build says nothing about today. It
   scans the SBOM, not the source, so the job needs no toolchain.
 - An SBOM lists dependencies and versions only, so it is safe to publish
-  with the repo. Never commit secrets.
+  in a personal repo. In a work repo, treat it as internal unless the org
+  says otherwise. Never commit secrets.
+- Every scanner here queries external vulnerability data. On a restricted
+  network or with no outbound access, say the scan could not run instead
+  of reporting green.
 
 ## CI workflow
 
-A single GitHub Actions workflow, no deploy pipeline:
+A single GitHub Actions workflow, no deploy pipeline. For a work repo on
+GitHub this is the shape, but confirm the org allows third-party actions:
+`anchore/sbom-action` and `anchore/scan-action` are not org-verified; only
+use them where approved, pin actions to a commit SHA if the org requires
+it, otherwise translate the same steps to the team's CI:
 
 - triggers: `push` on main, `pull_request`, `release: published`,
   `schedule` (weekly) and `workflow_dispatch`;
@@ -110,7 +159,7 @@ Template: [`references/ci.yml`](references/ci.yml).
 3. No secrets in the diff, `sbom.cdx.json` not committed (CI uploads it as
    an artifact).
 
-## Defaults I use (optional house rules)
+## Defaults I use (personal repos only, not for work)
 
 - Commits: lowercase prefix (`impl:`, `fix:`, `chore:`, `docs:`, `perf:`,
   `style:`, `copy:`), imperative subject, descriptive body. No co-author
