@@ -73,6 +73,29 @@ A work repo may already have its own build entry point (a Gradle wrapper,
 `mvn`, `just`, an org Makefile): use it and map its commands to the same
 targets rather than replacing it.
 
+## Reproducible artifacts, idempotent builds and clean runners
+
+When a project packages toolchains or binaries for distribution (sections 9
+and 11 of `ENGINEERING_STYLE.md`):
+
+- **Pin the inputs.** Base package snapshot (`UBUNTU_SNAPSHOT_ID` or the
+  distro equivalent), `SOURCE_DATE_EPOCH`, git sources by full commit SHA
+  (never a tag alone), and source/sdist SHA256 digests in the build config
+  instead of fetching them from registry APIs at build time.
+- **Relocatable native artifacts.** Normalize `rpath` to relative paths (for
+  example `$ORIGIN/../lib` on Linux) so the artifact never falls back to host
+  libraries, and fail loudly instead of masking a missing native library copy
+  with `|| true`.
+- **Deterministic tarballs.** Sorted entries, fixed mtimes, numeric
+  `root:root` ownership, compressed with `zstd -T1` at a pinned level or
+  `gzip -n` when zstd is unavailable (no timestamp in the header), next to a
+  `MANIFEST.txt` with inputs and versions.
+- **Idempotent build scripts.** Every build step is guarded by a marker file
+  so a rerun skips completed work.
+- **Clean-runner verification.** Where artifacts are distributed, CI builds
+  from a clean runner (no pre-warmed caches), packages, extracts into an
+  isolated path and runs a minimal runtime smoke test.
+
 ## Checks per stack
 
 | Stack | test | lint + audit | bench |
