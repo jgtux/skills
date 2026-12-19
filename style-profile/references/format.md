@@ -66,6 +66,24 @@ weekly scans. Say clearly if the repos do not do this yet.
 Entry-point tooling and portability rules; what is used and what is
 rejected.
 
+## 10. Performance and Metrics
+
+Stated rules on measuring first and the review order (complexity, I/O and N+1
+in loops, allocations, locality, lock contention), SQL and query hygiene
+(sargable predicates, implicit conversions, no `SELECT *` on hot paths, indexes
+from real plans, short transactions, fresh planner stats), bounded list
+endpoints with deterministic ordering, and where baselines live (`docs/bench/`).
+Observed habits (profilers used, benchmarks kept) with evidence.
+
+## 11. Operations and Resilience
+
+Stated rules on timeouts and bounded reads for external I/O, HTTP server
+timeouts, graceful shutdown, liveness and readiness routes, rate limiting on
+public and expensive routes (429 with `Retry-After`), bounded paginated lists,
+unique `ORDER BY` tie-breakers, and multi-stage non-root containers with an
+explicit `.dockerignore`. Observed state of the repos against each rule, with
+evidence.
+
 ## Summary table
 
 | Axis | Observed default | Confidence |

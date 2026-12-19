@@ -54,6 +54,12 @@ nothing.
   size, error-handling idiom, dependency injection, config loading, logging,
   concurrency primitives, test presence and style, comment register (WHY vs
   WHAT), build tooling, Docker, Makefile, dependency weight.
+- **Performance and operations**: profilers and benchmarks kept (and
+  baselines under `docs/bench/`), N+1 or batch-loading patterns, cache and
+  single-flight use, timeouts and bounded reads on external I/O, HTTP server
+  timeouts, graceful shutdown, liveness/readiness routes, rate limiting,
+  list pagination and `ORDER BY` tie-breakers, Dockerfile stages and user,
+  `.dockerignore`.
 - **Git history**: commit message style over time (`git log`), granularity,
   license commits, branch names, PR habits, release tags.
 - **GitHub surface**: LICENSE types by repo, README investment per repo,

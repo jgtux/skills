@@ -1,7 +1,7 @@
 ---
 name: quality-gates
-description: Set up and run a repo's quality gates: test, lint and audit (vulnerability scan) on every change, race/stress checks and benchmarks compared to a committed baseline, and a CycloneDX SBOM scanned with grype on every push, release and weekly. Also the portable Makefile every gate goes through. Use when adding CI, a Makefile, an SBOM, vulnerability scanning, benchmarks, or when a change must pass test/lint/audit before it is done.
-source: original (ENGINEERING_STYLE.md sections 8 and 9, plus the project template CI and Makefile)
+description: Set up and run a repo's quality gates: test, lint and audit (vulnerability scan) on every change, race/stress checks and benchmarks compared to a committed baseline, a CycloneDX SBOM scanned with grype on every push, release and weekly, plus performance and operations checks (measure-first rule, query hygiene, timeouts and bounded reads, graceful shutdown, liveness/readiness, rate limiting, bounded lists). Also the portable Makefile every gate goes through. Use when adding CI, a Makefile, an SBOM, vulnerability scanning, benchmarks, a performance or operations audit, or when a change must pass test/lint/audit before it is done.
+source: original (ENGINEERING_STYLE.md sections 8, 9, 10 and 11, plus the project template CI and Makefile)
 ---
 
 # Quality gates
@@ -112,6 +112,45 @@ change.
 - A regression beyond the task's threshold is a failure.
 - `bench` exists only where performance matters; do not invent a benchmark
   for a repo that has no performance criteria.
+
+## Performance and operations checks (sections 10 and 11)
+
+Quality gates also mean the rules in `ENGINEERING_STYLE.md` §10 and §11.
+Run these as an audit, never as opinion:
+
+- **Measure first.** Profiler before any change: `go test -bench` +
+  `pprof`, `cProfile`/`py-spy`, `EXPLAIN ANALYZE` + `pg_stat_statements`,
+  Lighthouse or a browser trace. Baselines in `docs/bench/` with machine, OS
+  and date; before/after numbers only from real runs.
+- **Review order**: asymptotic complexity, I/O and N+1 inside loops (batch
+  them; single-flight or stale-while-error on hot caches), excessive
+  allocations, memory locality, then lock contention (cache padding such as
+  `cpu.CacheLinePad` only with measured contention).
+- **SQL hygiene**: sargable predicates (no function wrapping an indexed
+  column), no implicit type conversion in `WHERE`/`JOIN`, no `SELECT *` on hot
+  paths, indexes from real plans rather than guesses, short transactions, and
+  fresh planner statistics after bulk loads.
+- **External I/O**: explicit HTTP client timeouts (never a bare default
+  client), bounded reads (`max + 1`, fail past the cap instead of truncating
+  silently), the same for key/config files.
+- **HTTP server**: `ReadHeaderTimeout`, `ReadTimeout`, `IdleTimeout`; omit
+  `WriteTimeout` only for long-lived streams and comment why.
+- **Graceful shutdown**: capture `SIGINT`/`SIGTERM`, cancel the root context,
+  drain in-flight requests with a bounded shutdown context, close pools and
+  queue connections.
+- **Health**: `/healthz` (liveness, no dependencies) and `/readyz` (readiness,
+  checks DB/broker, 503 when down), both unauthenticated.
+- **Rate limiting**: per-IP token bucket on everything reachable without auth
+  and on expensive authenticated routes, keyed after trusted-proxy handling;
+  429 with `Retry-After`; idle-entry eviction; shared state when running more
+  than one instance.
+- **Lists**: filter and paginate in the database, validate `limit` bounds
+  (400 when invalid or documented clamp), unique `ORDER BY` tie-breaker.
+- **Containers**: multi-stage Dockerfile, non-root user, explicit
+  `.dockerignore` excluding secrets.
+- **Audit output**: separate objective fixes from changes that need a
+  benchmark/profiler first, say what to measure, never invent numbers, and
+  report only real build/vet/lint/test output.
 
 ## SBOM and vulnerability scan
 
