@@ -31,10 +31,16 @@ which does not, and why that is an intentional trade-off.
 
 Each bullet: finding, evidence (`path`), **confidence**.
 
-## 3. Architecture
+## 3. Development Philosophy
 
-Layering, boundaries, shared kernels, what is not used on purpose, and the
-evolution between generations of repos.
+How the developer reasons about code, from the evidence: simplicity vs
+abstraction (abstraction earned, not assumed), explicitness vs magic (manual
+wiring, raw SQL, explicit errors), frameworks vs stdlib (thinnest layer that
+works), stability vs experimentation (harden a proven prototype in place),
+security posture (tracks the audience tier), and code organization philosophy
+(the architectural template they carry between repos). Layering, boundaries,
+shared kernels, what is not used on purpose, and the evolution between
+generations of repos live here too.
 
 ## 4. Git Habits
 
@@ -64,25 +70,34 @@ weekly scans. Say clearly if the repos do not do this yet.
 ## 9. Build Automation
 
 Entry-point tooling and portability rules; what is used and what is
-rejected.
+rejected. Reproducible native artifacts (pinned package snapshot,
+`SOURCE_DATE_EPOCH`, full commit SHA verification, pinned source/sdist SHA256,
+relative `rpath`, no `|| true` masking native library copies, deterministic
+tarballs with `zstd -T1` or `gzip -n` plus `MANIFEST.txt`), idempotent build
+steps guarded by marker files, and clean-runner verification with a minimal
+runtime smoke test when packaging toolchains/binaries.
 
 ## 10. Performance and Metrics
 
 Stated rules on measuring first and the review order (complexity, I/O and N+1
-in loops, allocations, locality, lock contention), SQL and query hygiene
-(sargable predicates, implicit conversions, no `SELECT *` on hot paths, indexes
-from real plans, short transactions, fresh planner stats), bounded list
-endpoints with deterministic ordering, and where baselines live (`docs/bench/`).
-Observed habits (profilers used, benchmarks kept) with evidence.
+in loops, allocations, locality, lock contention with cache padding only on
+measured contention), SQL and query hygiene (sargable predicates, implicit
+conversions, no `SELECT *` on hot paths, indexes from real plans, short
+transactions, fresh planner stats), bounded list endpoints with deterministic
+ordering, and where baselines live (`docs/bench/`). Observed habits (profilers
+used, benchmarks kept) with evidence.
 
 ## 11. Operations and Resilience
 
-Stated rules on timeouts and bounded reads for external I/O, HTTP server
-timeouts, graceful shutdown, liveness and readiness routes, rate limiting on
-public and expensive routes (429 with `Retry-After`), bounded paginated lists,
-unique `ORDER BY` tie-breakers, and multi-stage non-root containers with an
-explicit `.dockerignore`. Observed state of the repos against each rule, with
-evidence.
+Stated rules on timeouts and bounded reads for external I/O, network and
+connection pools with backpressure on long-lived connections (context-bound
+readers/writers, bounded per-connection buffers and queues, load shedding over
+OOM), runtime concurrency matched to container CPU quota, transport choice
+(TCP/HTTP2/gRPC/QUIC), HTTP server timeouts, graceful shutdown, liveness and
+readiness routes, rate limiting on public and expensive routes (429 with
+`Retry-After`), bounded paginated lists, unique `ORDER BY` tie-breakers, and
+multi-stage non-root containers with an explicit `.dockerignore`. Observed
+state of the repos against each rule, with evidence.
 
 ## Summary table
 

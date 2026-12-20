@@ -156,6 +156,18 @@ Run these as an audit, never as opinion:
 - **External I/O**: explicit HTTP client timeouts (never a bare default
   client), bounded reads (`max + 1`, fail past the cap instead of truncating
   silently), the same for key/config files.
+- **Network, pools and backpressure**: reuse HTTP/DB/RPC clients and pools
+  across requests (never create one per call); always drain and close response
+  bodies so connections return to the pool; size pool limits for expected
+  concurrency (`MaxIdleConnsPerHost`, `reqwest`/`httpx`/Finch pools). On
+  long-lived connections (SSE, WebSocket, gRPC, raw TCP/UDP) tie every
+  reader/writer task to the root/request context, avoid unbounded
+  per-connection buffers, and bound internal queues so overload triggers fast
+  failure or load shedding instead of OOM. In CPU-limited containers verify
+  runtime concurrency matches the quota (`GOMAXPROCS`, gunicorn/BEAM worker
+  count). Pick the transport for the problem: raw TCP for custom framing,
+  HTTP/2 for multiplexed APIs, gRPC for typed service-to-service streams,
+  QUIC/HTTP/3 only when UDP and head-of-line blocking justify the trade-off.
 - **HTTP server**: `ReadHeaderTimeout`, `ReadTimeout`, `IdleTimeout`; omit
   `WriteTimeout` only for long-lived streams and comment why.
 - **Graceful shutdown**: capture `SIGINT`/`SIGTERM`, cancel the root context,
