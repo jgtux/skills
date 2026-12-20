@@ -1,6 +1,6 @@
 ---
 name: tex-docs
-description: Generate documents TeX-first — write the .tex source, then derive the PDF with tectonic or the DOCX with pandoc. Use whenever the user asks for a PDF, DOCX, resume/CV, study summary or any formatted document (files like ~/Downloads/*.tex).
+description: Generate documents TeX-first, write the .tex source, then derive the PDF with tectonic or the DOCX with pandoc. Use whenever the user asks for a PDF, DOCX, resume/CV, study summary or any formatted document (files like ~/Downloads/*.tex).
 source: original
 ---
 
@@ -84,7 +84,7 @@ Preamble skeleton:
 % questão provável (borda grossa)
 \newtcolorbox{questao}[1]{enhanced,breakable,
   colback=white,colframe=black!80,boxrule=1pt,arc=1mm,
-  title={Questão provável — #1},fonttitle=\bfseries,
+  title={Questão provável: #1},fonttitle=\bfseries,
   colbacktitle=black!85,coltitle=white}
 
 \setlist[itemize]{topsep=1pt,itemsep=0pt,parsep=0pt}
@@ -132,5 +132,5 @@ Example file: `~/Downloads/cv-1pag.tex`. Preamble skeleton:
 
 Header is a centered block (name + city/phone/email + linkedin/github/site
 with `$|$` separators). Sections: Resumo Profissional, Formação Acadêmica,
-Experiência, Projetos, Habilidades — `\entry` for dated entries, `bullets`
+Experiência, Projetos, Habilidades: `\entry` for dated entries, `bullets`
 for achievements. Must stay 1 page.

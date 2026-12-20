@@ -138,7 +138,7 @@ change.
 
 ## Performance and operations checks (sections 10 and 11)
 
-Quality gates also mean the rules in `ENGINEERING_STYLE.md` §10 and §11.
+Quality gates also mean the rules in `ENGINEERING_STYLE.md` sections 10 and 11.
 Run these as an audit, never as opinion:
 
 - **Measure first.** Profiler before any change: `go test -bench` +

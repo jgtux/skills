@@ -1,4 +1,4 @@
-# <Name> — Engineering Style Reference
+# <Name> - Engineering Style Reference
 
 One paragraph on how this was built: sources read, date, number of repos and
 articles, and what was excluded. State that findings are observed patterns,
