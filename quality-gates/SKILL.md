@@ -149,6 +149,13 @@ Run these as an audit, never as opinion:
   them; single-flight or stale-while-error on hot caches), excessive
   allocations, memory locality, then lock contention (cache padding such as
   `cpu.CacheLinePad` only with measured contention).
+- **Allocation, layout and fast-path hygiene (only when profiled)**: reuse
+  buffers/objects via pools (e.g. `sync.Pool`) only where a profile shows
+  allocation pressure; reset slices in place (`s = s[:0]`) or sort in place
+  instead of reallocating; order struct fields to avoid alignment padding;
+  keep heavy error construction off the happy path; avoid interface
+  indirection that causes heap escapes on hot paths. Each needs a benchmark
+  before/after; drop it when there is no observable impact.
 - **SQL hygiene**: sargable predicates (no function wrapping an indexed
   column), no implicit type conversion in `WHERE`/`JOIN`, no `SELECT *` on hot
   paths, indexes from real plans rather than guesses, short transactions, and

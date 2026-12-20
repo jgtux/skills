@@ -81,7 +81,9 @@ runtime smoke test when packaging toolchains/binaries.
 
 Stated rules on measuring first and the review order (complexity, I/O and N+1
 in loops, allocations, locality, lock contention with cache padding only on
-measured contention), SQL and query hygiene (sargable predicates, implicit
+measured contention, allocation/layout/fast-path hygiene with sync.Pool,
+in-place reuse, struct ordering and zero-cost happy paths only when profiled),
+SQL and query hygiene (sargable predicates, implicit
 conversions, no `SELECT *` on hot paths, indexes from real plans, short
 transactions, fresh planner stats), bounded list endpoints with deterministic
 ordering, and where baselines live (`docs/bench/`). Observed habits (profilers
