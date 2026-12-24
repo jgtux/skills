@@ -45,6 +45,9 @@ the query from this table. Use only `site:`, `filetype:`, quotes and `-`.
 | A changelog or breaking change | `site:github.com <repo> release notes <version>` |
 | A Linux/Artix/Arch topic | `site:wiki.archlinux.org <terms>`, then `site:man7.org` for man pages |
 | Brazilian law or public notices | `site:planalto.gov.br` or `site:gov.br <terms>`, `&kl=br-pt` |
+| Documents of a domain (PDF, XLSX, DOCX) or public records | `site:<domain> filetype:pdf` (also `docx`, `xlsx`, `csv`); add `intext:"internal use only"` or `inurl:draft` to narrow |
+| Source control and configuration exposure (own or authorized domain) | `site:<domain> inurl:"/.git/"`, `inurl:".env"`, `inurl:"docker-compose"`, `inurl:"requirements.txt"` |
+| A person's or handle's public footprint | `"<full name>"`, `"<name>" site:linkedin.com/in`, `"<handle>" site:github.com`; see `references/dorks.md` |
 | Noise from one source (Pinterest, SEO farms) | add `-site:<domain>` for each |
 | Nothing relevant | drop to plain keywords, then try another angle |
 
@@ -52,6 +55,15 @@ Rules: pick the official or primary domain from your own knowledge of the
 product; if you are unsure of the domain, search plain keywords first and
 take the domain from the results (never guess one). Start with one dork
 and at most one fallback rephrase. Say in the answer which query you used.
+
+More patterns for documents and public records, source control and
+configuration, backups, directory listings, logs, interfaces, cloud storage
+and person/self footprint are in `references/dorks.md` (own domains and
+authorized targets only, as above). On DuckDuckGo Lite, `site:` and `-site:`
+filter strictly; quotes, `filetype:` and `inurl:` favour matches but let
+others through (check every result); `intitle:` and `intext:` are not
+reliable. Run one operator at a time and repeat with the bare entity in
+quotes, which finds mentions a `site:` query cannot.
 
 ## 2. Pick results
 Each row is: number, title, snippet, display URL. Titles link to

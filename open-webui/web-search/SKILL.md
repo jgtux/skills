@@ -80,6 +80,55 @@ product; if you are unsure of the domain, search plain keywords first and
 take the domain from the results (never guess one). Start with one dork
 and at most one fallback rephrase. Say in the answer which query you used.
 
+## Dorks for documents, configuration and footprints
+
+For a public-footprint check (a person, handle, e-mail or owned domain), an
+authorized audit of your own domain, or when you need documents, config files
+or repositories instead of pages, pick from these groups. Same safety rule:
+own domains and authorized targets only, one operator per query, and never
+copy exposed secrets or sensitive personal data into the answer; say the path
+and host where the exposure is.
+
+- Documents and public records: `site:{domain} filetype:pdf` (also `docx`,
+  `xlsx`, `pptx`, `csv`); `intext:"internal use only"`, `"do not distribute"`,
+  `"confidential"`; `inurl:draft`, `inurl:minutes`, `inurl:agenda`,
+  `inurl:hr`, `inurl:tender`; `site:.gov filetype:pdf`,
+  `site:.edu filetype:pdf "thesis"`, `inurl:"~" filetype:pdf`. Documents leak
+  metadata too: PDF author/producer and timestamps, Word tracked changes,
+  hidden sheets, speaker notes, a black box over still-readable text.
+- Source control and configuration: `site:{domain} inurl:"/.git/"`,
+  `inurl:"/.git/HEAD"`, `inurl:"/.svn/"`, `inurl:"/.hg/"`; `inurl:".env"`,
+  `ext:env`, `ext:ini`, `ext:conf`, `ext:yaml`, `ext:yml`,
+  `inurl:"docker-compose"`, `inurl:"Dockerfile"`, `inurl:"web.config"`,
+  `inurl:"wp-config"`, `inurl:"settings.py"`, `ext:pem`, `ext:key`;
+  `inurl:"package-lock.json"`, `inurl:"requirements.txt"`,
+  `inurl:"composer.lock"`. Code hosts have their own qualifiers: GitHub
+  `user:{handle}`, `org:{org}`, `repo:owner/name`, `path:`, `filename:`,
+  `language:`, `in:file "term"`, `is:archived`; `site:gitlab.com {handle}`,
+  `site:codeberg.org {handle}`, `site:grep.app {term}`.
+- Backups, listings, logs, interfaces, cloud storage: `ext:bak`, `ext:old`,
+  `ext:orig`, `ext:swp`, `ext:sql`, `ext:zip`, `ext:tar`; `inurl:backup`;
+  `intitle:"index of"` (also with `inurl:uploads`, `inurl:logs`, `inurl:admin`);
+  `ext:log`, `inurl:debug`, `inurl:"/server-status"`; `inurl:admin`,
+  `inurl:login`, `inurl:"/wp-admin"`, `inurl:"/phpmyadmin"`;
+  `inurl:s3.amazonaws.com`, `"ListBucketResult"`, `inurl:docs.google.com`,
+  `inurl:notion.site`, `inurl:trello.com/b/`.
+- Person and self footprint: `"{name}"`, `"{name}" {city}`,
+  `"{name}" {school}`, `"{name}" filetype:pdf`, `"{name}" site:linkedin.com/in`;
+  `"{handle}"`, `site:github.com "{handle}"`, `site:codeberg.org "{handle}"`,
+  `site:gitlab.com "{handle}"`, `site:stackoverflow.com "{handle}"`,
+  `site:reddit.com/user "{handle}"`, `site:news.ycombinator.com "{handle}"`;
+  `"{email}"`, `"@{domain}" filetype:pdf`; `site:*.{domain}`,
+  `site:{domain} -inurl:www`; then check crt.sh for subdomains, WHOIS, and
+  the Wayback Machine for removed pages. Namesakes are common: only merge
+  identities when a link, handle, e-mail or employer ties them together.
+
+Operator reliability differs by engine: `site:` and `-site:` filter strictly;
+quotes, `filetype:` and `inurl:` favour matches but let others through (check
+every result); `intitle:` and `intext:` are not reliable. Use one operator at
+a time and repeat with the bare entity in quotes, which finds mentions a
+`site:` query cannot.
+
 ## 2. Pick results
 Each row is: number, title, snippet, display URL. Titles link to
 `//duckduckgo.com/l/?uddg=<real URL, percent-encoded>&rut=...`.
